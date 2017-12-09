@@ -3,7 +3,7 @@ I researched the modern uses for assembly languages, sometimes called just [**as
 
 ### Background and Definitions
 #### Assembly
-Assembly is not a single language, it is a group of low-level programing languages that has have a strong connection to the their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of and reduce the size of programs.
+Assembly is not a single language, it is a group of low-level programming languages that have a strong connection to their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of and reduce the size of programs.
 
 Modern compilers are able to render higher-level languages into code that runs just as fast as hand-written assembly and with increasing processor performance, many CPUs sit idle most of the time which means that most delays come from predictable sources. This means programmers generally have to focus on bottlenecks such as paging and cache misses for increased performance before dealing with raw code execution time.
 
@@ -17,4 +17,4 @@ x86 refers to a family of instruction set architectures based on the Intel 8086 
 Instruction set architectures (ISAs) are the part of a computer that provides commands to the processor to tell it what to do.
 
 ### More Detail
-My bootloader boots from scratch within QEMU, a generic machine emulator and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from assembly.
+My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from assembly.
