@@ -3,7 +3,7 @@ I researched the modern uses for assembly languages, sometimes called just [**as
 
 ### Background and Definitions
 #### Assembly
-Assembly is not a single language, it is a group of low-level programing languages that has have a strong connection to the their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of, reduce the size of, and speed up programs.
+Assembly is not a single language, it is a group of low-level programing languages that has have a strong connection to the their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of and reduce the size of programs.
 
 Modern compilers are able to render higher-level languages into code that runs just as fast as hand-written assembly and with increasing processor performance, many CPUs sit idle most of the time which means that most delays come from predictable sources. This means programmers generally have to focus on bottlenecks such as paging and cache misses for increased performance before dealing with raw code execution time.
 
