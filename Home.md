@@ -1,18 +1,22 @@
 # Boot Loader: Where is Assembly relevant in 2017?
-I researched the modern uses for assembly languages, sometimes called just [**assembly**](#Background) or ASM, and where they are still used/required. Focusing on bootloaders, I created a bootloader that loads an **x86** operating system kernel, written in C, that prints a simple line of text to the screen. Within my project, the **kernel** is only relevant to demonstrating how a bootloader would be used to boot an operating system. The kernel is the central core of a computer operating system and would handle the rest of the boot process.
-[[ Link text | Home#Background ]]
-### Background
-**Assembly** is not a single language, it is a group of low-level programing languages that has have a strong connection to the their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of, reduce the size of, and speed up programs.
+I researched the modern uses for assembly languages, sometimes called just [**assembly**](#background-and-definitions) or ASM, and where they are still used/required. Focusing on bootloaders, I created a bootloader that loads an [**x86**](#background-and-definitions) [**instruction set architecture**](#background-and-definitions) operating system kernel, written in C, that prints a simple line of text to the screen. Within my project, the [**kernel**](#background-and-definitions) is only relevant to demonstrating how a bootloader would be used to boot an operating system. The kernel is the central core of a computer operating system and would handle the rest of the boot process.
+
+### Background and Definitions
+#### Assembly
+Assembly is not a single language, it is a group of low-level programing languages that has have a strong connection to the their specific architecture's machine code instructions. Assembly languages were first used to eliminate the time consuming and error prone programming that was required with early computers. They were also used to increase the speed of, reduce the size of, and speed up programs.
 
 Modern compilers are able to render higher-level languages into code that runs just as fast as hand-written assembly and with increasing processor performance, many CPUs sit idle most of the time which means that most delays come from predictable sources. This means programmers generally have to focus on bottlenecks such as paging and cache misses for increased performance before dealing with raw code execution time.
 
-The **kernel** is a central component of a computer's operating system. It has complete control over everything in the system and is generally one of the first programs loaded on after the bootloader. The kernel is responsible for task, process, memory, and disk management and connects the system hardware and software.
+#### Kernel
+The kernel is a central component of a computer's operating system. It has complete control over everything in the system and is generally one of the first programs loaded on after the bootloader. The kernel is responsible for task, process, memory, and disk management and connects the system hardware and software.
 
-* **x86** refers to a family of instruction set architectures based on the Intel 8086 CPU and its Intel 8088 variant. 
+#### x86
+x86 refers to a family of instruction set architectures based on the Intel 8086 CPU and its Intel 8088 variant. 
 
-* **Instruction set architectures (ISAs)** are the part of a computer that provides commands to the processor to tell it what to do.
+#### Instruction Set Architecture (ISA)
+Instruction set architectures (ISAs) are the part of a computer that provides commands to the processor to tell it what to do.
 
-# More Detail
+### More Detail
 My bootloader boots from scratch within QEMU, a generic machine emulator and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from assembly.
 
 
