@@ -54,7 +54,7 @@ I found that the best way was to use Homebrew and run the following commands:
 brew tap nativeos/i386-elf-toolchain
 brew install i386-elf-binutils i386-elf-gcc
 ```
-This is a tap that contains the tools we will need because the options that come with homebrew will not work. Nor will the XCode utilities. **DO NOT** use the XCode utilities or clang because it will fail or throw errors. Once you have installed the utilities as stated above, you need make sure your using the right gcc tools. Find where it is located and add it to your bash profile. Instructions are below:
+This is a tap that contains the tools we will need because the options that come with homebrew will not work. Nor will the XCode utilities. **DO NOT** use the XCode utilities or clang because it will fail or throw errors. Once you have installed the utilities as stated above, you need to make sure you're using the right GCC tools. Find where it is located and add it to your bash profile. Instructions are below:
 Type the command into a terminal window:
 ```
 nano .bash_profile
@@ -85,7 +85,7 @@ nasm -f bin bootTest.asm -o bootTest.bin
 qemu-system-i386 -fda bootTest.bin
 ```
 
-To print text to the screen we can set register _ah_ to 0x0e which tells it we want to run the Display Character function. We then set register _al_ to the letter we want to type and call BIOS interrupt 0x10 for video services. We can keep updating the register and recalling the interrupt for as many characters that we want to type. I moved this to it's own file and created a simple loop to loop through strings. This way I could reuse the function to type multiple different characters and strings in the window. The main part of the print loop looks like this:
+To print text to the screen we can set register _ah_ to 0x0e which tells it we want to run the Display Character function. We then set register _al_ to the letter we want to type and call BIOS interrupt 0x10 for video services. We can keep updating the register and recalling the interrupt for as many characters that we want to type. I moved this to its own file and created a simple loop to loop through strings. This way I could reuse the function to type multiple different characters and strings in the window. The main part of the print loop looks like this:
 ```
 start:
     mov al, [bx]	; Base address of the string
@@ -249,7 +249,7 @@ And test it with:
 ```
 qemu-system-i386 -fda final.bin
 ```
-We can create a make file to do all of this for us so that we don't have to type every command every time. The make file:
+We can create a makefile to do all of this for us so that we don't have to type every command every time. The makefile:
 ```
 all: run
 kernel.bin: kernelEntry.o kernel.o
