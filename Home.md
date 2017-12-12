@@ -3,7 +3,7 @@ I researched the modern uses for assembly languages, sometimes called just [**as
 
 I have always been interested in how assembly languages work and interact with processors. After researching the different areas where assembly languages are still used and/or required to complete tasks, I felt like a bootloader would be both interesting and valuable. Since bootloaders don't have access to operating system routines, frequently use low-level features, and need to be compact, they are normally built entirely in assembly. The bootloader that I made uses BIOS interrupts to print important text to the screen such as disk errors, and the different modes it enters. There were many different areas that needed to be addressed when creating the bootloader which gave me lots of practice with x86 assembly, general computer architecture, and logic.
 
-Assembly languages are still used and/or required in many areas, some of which include:
+Assembly languages are still used and/or required in many areas. Assembly languages are needed in most of these areas because the tasks require precise timing, need to be done within specific time constraints, need to be ultra-optimized, or need to access instructions and operations that are not implemented in a compiler. Some of these areas are:
 * Device drivers
 * Interrupt handlers
 * Programs that make use of instructions not implemented in a compiler such as a bitwise rotation
