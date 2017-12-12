@@ -25,13 +25,22 @@ Instruction set architectures (ISAs) are the part of a computer that provides co
 My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
 ### Reflection
-I had a lot of fun working on this project because it involved a large amount of research and a basic understanding of new topics just to get started. While we have worked with [**MIPS**](#background-and-definitions) before, working with x86 assembly was different in a lot of ways. It has more/different instructions and a different syntax. What I was accomplishing was the same, just the language was different. I still needed to access registers, move data around and use similar logic as with MIPS which made it go smoothly. Once I understood the format of a bootloader, how it works, and what its duties are, I was able to quickly build a basic bootloader in x86 assembly that printed text to the screen. While basic, I knew that I was on the right track, that I was able to call functions from other assembly files, and had my basic environment set up correctly for testing. Overall I was happy with my project and accomplished more than I thought, I 
+I had a lot of fun working on this project because it involved a large amount of research and a basic understanding of new topics just to get started. While we have worked with [**MIPS**](#background-and-definitions) before, working with x86 assembly was different in a lot of ways. It has more/different instructions and a different syntax. What I was accomplishing was the same, just the language was different. I still needed to access registers, move data around and use similar logic as with MIPS which made it go smoothly. Once I understood the format of a bootloader, how it works, and what its duties are, I was able to quickly build a basic bootloader in x86 assembly that printed text to the screen. While basic, I knew that I was on the right track, that I was able to call functions from other assembly files, and had my basic environment set up correctly for testing.
 
+Overall I was happy with my project and accomplished more than I thought. I learned a lot about assembly languages, kernels, bootloaders, terminology, and computer architecture in general. I did not realize how many intermediate steps there were going to be when creating the bootloader. It wasn't as simple as, for example, "print to the screen." I had to create additional assembly files (mainly for code organization) and use more lines than I thought to get the job done. I was able to meet all of the requirements I set for myself in my project proposal. I did not complete my stretch deliverables but I plan to extend this project beyond class, finish my stretch goals and continue even further to create a basic shell for my kernel and hopefully even more interesting features.
 
+#### Minimum Deliverables
+- [x] x86 assembly that runs in a processor emulator.
+- [x] Print a single line of text.
+- [x] Describe areas where assembly languages are still used/required.
+
+#### Planned Deliverables
+- [x] Loads an x86 operating system kernel.
+- [x] Create a simple kernel in C.
+- [x] 
+#### Stretch Deliverables
 
 My bootloader, in addition to meeting all of the minimum requirements, will bootloader will load an x86 operating system kernel. The kernel will be C/C++ and will just print a simple line of text. This would show how a bootloader would be used to boot an operating system. The point of the kernel is to show how the bootloader can be used to boot an operating system since the kernel is the central core of a computer operating system.
-
-
 
 
 ### TEMP!
