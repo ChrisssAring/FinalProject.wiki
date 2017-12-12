@@ -36,12 +36,12 @@ Overall I was happy with my project and accomplished more than I thought. I lear
 
 #### Planned Deliverables
 - [x] Loads an x86 operating system kernel.
-- [x] Create a simple kernel in C.
-- [x] 
+- [x] Create a simple kernel in C that prints a line of text to the window.
+
 #### Stretch Deliverables
+- [ ] Create a muli bootloader where the user can select from at least two different kernels to boot from.
 
-My bootloader, in addition to meeting all of the minimum requirements, will bootloader will load an x86 operating system kernel. The kernel will be C/C++ and will just print a simple line of text. This would show how a bootloader would be used to boot an operating system. The point of the kernel is to show how the bootloader can be used to boot an operating system since the kernel is the central core of a computer operating system.
-
+I learned a lot from past projects in Computer Architecture especially when it came to scoping and planning my project. I feel like I did a good job at creating my proposal and my work plan. It was easy and simple to stick to my work plan because I put in a lot of thought before writing it. Since I had to think about each part of t5he project and all the steps I would have to take to complete my goals, the work plan helped keep me on track before any code was even written.
 
 ### TEMP!
 
