@@ -1,7 +1,7 @@
 # Boot Loader: Where is Assembly relevant in 2017?
 I researched the modern uses for assembly languages, sometimes called just [**assembly**](#background-and-definitions) or ASM, and where they are still used/required. Focusing on bootloaders, I created a bootloader that loads an [**x86**](#background-and-definitions) [**instruction set architecture**](#background-and-definitions) operating system kernel, written in C, that prints a simple line of text to the screen. Within my project, the [**kernel**](#background-and-definitions) is only relevant to demonstrating how a bootloader would be used to boot an operating system. The kernel is the central core of a computer operating system and would handle the rest of the boot process.
 
-I have always been interested in how assembly languages work and interact with processors. After researching the different areas where assembly languages are still used and/or required to complete tasks, I felt like a bootloader would be both interesting and valuable. Since bootloaders don't have access to operating system routines, frequently use low-level features, and need to be compact, they are normally built entirely in assembly. The bootloader that I made uses BIOS interrupts to access memory outside of the 512 byte boot sector and to print important text to the screen such as disk errors, and the different modes it enters. There were many different areas that needed to be addressed when creating the bootloader which gave me lots of practice with x86 assembly, general computer architecture, and logic.
+I have always been interested in how assembly languages work and interact with processors. After researching the different areas where assembly languages are still used and/or required to complete tasks, I felt like a bootloader would be both interesting and valuable. Since bootloaders don't have access to operating system routines, frequently use low-level features, and need to be compact, they are normally built entirely in assembly. The bootloader that I made uses BIOS interrupts to access memory outside of the 512-byte boot sector and to print important text to the screen such as disk errors, and the different modes it enters. There were many different areas that needed to be addressed when creating the bootloader which gave me lots of practice with x86 assembly, general computer architecture, and logic.
 
 Assembly languages are still used and/or required in many areas. Assembly languages are needed in most of these areas because the tasks require precise timing, need to be done within specific time constraints, need to be ultra-optimized, or need to access instructions and operations that are not implemented in a compiler. Some of these areas are:
 * Device drivers
@@ -23,6 +23,9 @@ Modern compilers are able to render higher-level languages into code that runs j
 #### Kernel
 The kernel is a central component of a computer's operating system. It has complete control over everything in the system and is generally one of the first programs loaded on after the bootloader. The kernel is responsible for task, process, memory, and disk management and connects the system hardware and software.
 
+#### Netwide Assembler (NASM)
+The Netwide Assembler is an assembler and disassembler for the x86 architecture.
+
 #### x86
 x86 refers to a family of instruction set architectures based on the Intel 8086 CPU and its Intel 8088 variant.
 
@@ -32,14 +35,20 @@ MIPS is a reduced instruction set computer instruction set architecture which me
 #### Instruction Set Architecture (ISA)
 Instruction set architectures (ISAs) are the part of a computer that provides commands to the processor to tell it what to do.
 
+#### Global Descriptor Table (GDT)
+The Global Descriptor Table is a data structure that defines characteristics of different memory areas such as the base address, size, and access privileges.
+
 ### Guide / More Detail
 #### Background
 When a computer boots the BIOS has control but does not know how to load an operating system or where it is located. After it runs all of its checks and various operations, it hands over control to the boot sector which is located in the first sector of the disk. The boot sector is 512 bytes and ends with 0xAA55. The BIOS will check that bytes 511 and 512 are set to be 0xAA55 to make sure that the boot sector is actually bootable and working. It will then hand over control to the boot loader located in the 512-byte boot sector which can either hand over control to another bootloader or boot into the operating system. The bootloader that I made prints text to inform the user of any disk errors and what mode it is in, protected VS real.
 
 My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
-#### Guide / Steps
-First, the environment has to be set up. I ran QEMU on OSX to emulate an x86 system. The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55.
+#### The Environment
+First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need NASM to assemble the code.
+```
+#### The Bootloader
+The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55.
 
 ```
 loop:
@@ -67,22 +76,86 @@ start:
     jmp start		; Loop
 ```
 
-The next step is to make sure that our bootloader can access memory outside of the boot sector's 512 bytes.
+The next step is to make sure that our bootloader can access memory outside of the boot sector's 512 bytes. To do this we can just set a few registers to hold information about the disk like the cylinder, sector, and head locations. We raise BIOS interrupt 0x13 which is a code for low-level disk services. The main part of the code dedicated to loading a disk looks like this:
+```
+disk_load:
+    pusha		; Push all general purpose registers onto the stack
+    push dx 		; Save dx
+    mov ah, 0x02 	; Read
+    mov al, dh   	; Number of sectors to read
+    mov cl, 0x02 	; Sector
+    mov ch, 0x00	; Cylinder
+    mov dh, 0x00	; Head
+    int 0x13 		; Interrupt vector (Low-Level Disk Services)
+    jc disk_error 	; Jump
+    pop dx		; Load dx from stack
+    cmp al, dh    	; Compare with BIOS
+    jne sector_error	; Jump
+    popa		; Pop all general purpose registers off the stack
+    ret
+```
+The next step is to enter the main operating mode of the processor, 32-bit protected mode. so that we can execute 32-bit code and load our kernel. In this mode we don't have access to the BIOS interrupts so but we have access to many more features such as paging and virtual memory. We need to create a [**Global Descriptor Table**](#background-and-definitions) to handle 32-bit mode. **_The GDT was the most confusing part of the project because of how it is split up. Based on research I decided to split it into a data and code section. The GDT descriptor was also confusing as it is the middleman between the processor and GDT since the processor cant directly load GDT addresses._** The code for the GDT looks like this (I included the full code here, not just the main part because it is so confusing. I thought it would be helpful to see it in its entirety here.
+```
+gdt_init:
+    dd 0x0		; 4 byte
+    dd 0x0 		; 4 byte
 
+gdt_info: 
+    dw 0xffff		; Segment length
+    dw 0x0      	; Segment base
+    db 0x0       	; Segment base
+    db 10011010b 	; Flags
+    db 11001111b 	; Flags & segment length
+    db 0x0       	; Segment base
 
-Our OS won't fit inside the bootsector 512 bytes, so we need to read data from a disk in order to run the kernel.
+gdt_data:
+    dw 0xffff
+    dw 0x0
+    db 0x0
+    db 10010010b
+    db 11001111b
+    db 0x0
 
-Thankfully, we don't have to deal with turning spinning platters on and off, we can just call some BIOS routines, like we did to print characters on the screen. To do so, we set al to 0x02 (and other registers with the required cylinder, head and sector) and raise int 0x13
+gdt_end:
 
-You can access a detailed int 13h guide here
+gdt_desc:
+    dw gdt_end - gdt_init - 1
+    dd gdt_init
 
-On this lesson we will use for the first time the carry bit, which is an extra bit present on each register which stores when an operation has overflowed its current capacity:
+CODE_SEGMENT equ gdt_info - gdt_init
+DATA_SEGMENT equ gdt_data - gdt_init
+```
 
-mov ax, 0xFFFF
-add ax, 1 ; ax = 0x0000 and carry = 1
-The carry isn't accessed directly but used as a control structure by other operators, like jc (jump if the carry bit is set)
+Now we are ready to load into 32-bit protected mode. We first disable interrupts using the _cli_ flag, load the GDT, set the CPU control register, jumping far to flush the processor's pipeline, update a few registers, update the stack and move to our first code. The code is listed below:
+```
+[bits 16]			; 16-bit Real Mode
 
-The BIOS also sets al to the number of sectors read, so always compare it to the expected number.
+switch_pmode:
+    cli				; Disable interrupts
+    lgdt [gdt_desc]		; Load GDT
+    mov eax, cr0
+    or eax, 0x1			; Set 32-bit mode bit high
+    mov cr0, eax
+    jmp CODE_SEGMENT:init_pmode
+
+[bits 32]			; 32-bit Protected Mode
+
+init_pmode:
+    mov ax, DATA_SEGMENT	; Set data segment registers
+    mov ds, ax
+    mov ss, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    mov ebp, 0x90000
+    mov esp, ebp
+
+    call BEGIN_PMODE
+```
+#### Kernel
+Now that the bootloader is finished we can begin creating the simple kernel. This kernel will be extremely simple and only print a line to the screen.
+
 
 
 ### Reflection
@@ -108,6 +181,7 @@ I learned a lot from past projects in Computer Architecture especially when it c
 http://www.cs.virginia.edu/~evans/cs216/guides/x86.html
 https://software.intel.com/en-us/articles/introduction-to-x64-assembly
 https://www.qemu.org/
+http://www.nasm.us/
 http://www.linfo.org/kernel.html
 http://mikeos.sourceforge.net/write-your-own-os.html#firstos
 http://www.ctyme.com/rbrown.htm
