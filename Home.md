@@ -70,13 +70,13 @@ Now you should be good to go!
 #### The Bootloader
 I will be going over the basic code used to create parts of the bootloader. The final product can be found in the main repository spread out into files. I will not be talking about every file specifically. Just how the important parts are done and how you may put it together.
 
-The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55.
+The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55. In the following code, _times_ and _$/$$_ are NASM commands not x86 assembly. $ points to the current address, $$ to the base address, and time just tells the compiler to run an instruction multiple times.
 ```
 loop:
     jmp loop
 
 times 510-($-$$) db 0
-dw 0xaa55
+dw 0xaa55 ; word 16 bits
 ```
 
 I then tested my environment and the simple boot sector by compiling the code with NASM and running it with QEMU.
@@ -102,7 +102,8 @@ The next step is to make sure that our bootloader can access memory outside of t
 disk_load:
     pusha		; Push all general purpose registers onto the stack
     push dx 		; Save dx
-    mov ah, 0x02 	; Read
+    mov ah, 0x02 	; Read Flag
+                        ; We set these to required values.
     mov al, dh   	; Number of sectors to read
     mov cl, 0x02 	; Sector
     mov ch, 0x00	; Cylinder
@@ -118,13 +119,13 @@ disk_load:
 The next step is to enter the main operating mode of the processor, 32-bit protected mode. so that we can execute 32-bit code and load our kernel. In this mode we don't have access to the BIOS interrupts but we have access to many more features such as paging and virtual memory. We need to create a [**Global Descriptor Table**](#background-and-definitions) to handle 32-bit mode. **_The GDT was the most confusing part of the project because of how it is split up. Based on research I decided to split it into a data and code section. The GDT descriptor was also confusing as it is the middleman between the processor and GDT since the processor cant directly load GDT addresses._** The code for the GDT looks like this (I included the full code here, not just the main part because it is so confusing. I thought it would be helpful to see it in its entirety here.
 ```
 gdt_init:
-    dd 0x0		; 4 byte
-    dd 0x0 		; 4 byte
+    dd 0x0		; dd double word 32 bits.
+    dd 0x0 		; dd double word 32 bits.
 
 gdt_info: 
-    dw 0xffff		; Segment length
+    dw 0xffff		; Segment length. dw word 16 bits
     dw 0x0      	; Segment base
-    db 0x0       	; Segment base
+    db 0x0       	; Segment base. db byte 8 bits
     db 10011010b 	; Flags
     db 11001111b 	; Flags & segment length
     db 0x0       	; Segment base
