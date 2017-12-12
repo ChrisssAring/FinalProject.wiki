@@ -45,14 +45,28 @@ When a computer boots the BIOS has control but does not know how to load an oper
 My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
 #### The Environment
-First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need [*the Netwide Assembler*](#background-and-definitions) to assemble the code. While QEMU and NASM are relatively simple to install, the other element can be difficult depending on your operating system. We will need a GCC Cross-Compiler because it is the simplest way to compile our C code without having to pass many flags **_and without the headaches because your system will probably make a lot of assumptions when compiling that may be incorrect and cause errors_**. I recommend looking up information on creating a GCC Cross-Compiler on your specific system. For Linux systems, it should not be difficult, for OSX it can get confusing and difficult quickly. I found that the best way was to use Homebrew and run the following commands:
+First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need [*the Netwide Assembler*](#background-and-definitions) to assemble the code. While QEMU and NASM are relatively simple to install, the other element can be difficult depending on your operating system. We will need a GCC Cross-Compiler because it is the simplest way to compile our C code without having to pass many flags **_and without the headaches because your system will probably make a lot of assumptions when compiling that may be incorrect and cause errors_**. I recommend looking up information on creating a GCC Cross-Compiler on your specific system. For Linux systems, it should not be difficult, for OSX it can get confusing and difficult quickly.
+#### Tips / Instructions for OSX
+I found that the best way was to use Homebrew and run the following commands:
 ```
 brew tap nativeos/i386-elf-toolchain
 brew install i386-elf-binutils i386-elf-gcc
 ```
-This is a tap that contains the tools we will need because the options that come with homebrew will not work. Nor will the XCode utilities.
+This is a tap that contains the tools we will need because the options that come with homebrew will not work. Nor will the XCode utilities. **DO NOT** use the XCode utilities or clang because it will fail or throw errors. Once you have installed the utilities as stated above, you need make sure your using the right gcc tools. Find where it is located and add it to your bash profile. Instructions are below:
+Type the command into a terminal window:
+```
+nano .bash_profile
+```
+
+Then type(With your path, maybe the same):
+export PATH="/usr/local/Cellar/i386-elf-gcc/7.2.0/bin:$PATH"
+export PATH="/usr/local/Cellar/i386-elf-binutils/2.29/bin:$PATH"
+
+Now you should be good to go!
 
 #### The Bootloader
+I will be going over the basic code used to create parts of the bootloader. The final product can be found in the main repository spread out into files. I will not be talking about every file specifically. Just how the important parts are done and how you may put it together.
+
 The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55.
 ```
 loop:
@@ -192,7 +206,112 @@ void main(void)
 }
 ```
 
-Now that our kernel is done, we can test it. Testing it is simple,
+Now that our kernel is done, we can test it. Testing it is simple run this code to compile it:
+```
+i386-elf-gcc -ffreestanding -c kernel.c -o kernel.o
+```
+
+Now the kernel is compiled but we need to link and call it from our assembly code. To do this we create an Assembly file that will call an external C function. This code is found here:
+```
+[bits 32]
+[extern main]	; Calling point
+call main	; Call 'main' in Kernel.c
+jmp $
+```
+
+It can be compiled with:
+```
+nasm kernelEntry.asm -f elf -o kernelEntry.o
+```
+
+Now we can link the files into one binary using the following commands:
+```
+i386-elf-ld -o kernel.bin -Ttext 0x1000 kernelEntry.o kernel.o --oformat binary
+nasm bootSector.asm -f bin -o bootSector.bin
+cat bootSector.bin kernel.bin > final.bin
+```
+And test it with:
+```
+qemu-system-i386 -fda final.bin
+```
+We can create a make file to do all of this for us so that we don't have to type every command every time. The make file:
+```
+all: run
+kernel.bin: kernelEntry.o kernel.o
+	i386-elf-ld -o $@ -Ttext 0x1000 $^ --oformat binary
+
+kernelEntry.o: kernelEntry.asm
+	nasm $< -f elf -o $@
+
+kernel.o: kernel.c
+	i386-elf-gcc -ffreestanding -c $< -o $@
+
+bootSector.bin: bootSector.asm
+	nasm $< -f bin -o $@
+
+final.bin: bootSector.bin kernel.bin
+	cat $^ > final.bin
+
+run: final.bin
+	qemu-system-i386 -fda $<
+
+clean:
+	rm -rf *.bin *.o
+```
+It can be run with:
+```
+make -f Makefile
+```
+The code for the boot sector needs to be modified because the kernel will now be placed at 0x1000, not 0x0000. This is a simple addition to our code.
+
+You are now done! The final code for the main part of our boot loader is:
+```
+[org 0x7c00]
+
+KERNEL_OFFSET equ 0x1000 
+
+    mov [BOOT_DRIVE], dl	; BIOS sets boot drive
+    mov bp, 0x9000
+    mov sp, bp
+
+    mov bx, REAL_MODE 
+    call print
+    call print_nl		; Print
+
+    call load_kernel		; Read kernel from disk
+    call switch_pmode 		; Begin protected mode
+    jmp $ 			; Never run but holds
+
+%include "bootSectorPrint.asm"
+%include "bootSectorPrintHex.asm"
+%include "bootSectorDisk.asm"
+%include "gdt.asm"
+%include "print.asm"
+%include "enter32.asm"
+
+[bits 16]
+load_kernel:
+    mov bx, KERNEL_OFFSET	; Read from disk
+    mov dh, 2
+    mov dl, [BOOT_DRIVE]
+    call disk_load
+    ret
+
+[bits 32]
+BEGIN_PMODE:
+    call KERNEL_OFFSET		; Give kernel control
+    jmp $ 			; Gain control from Kernel
+
+BOOT_DRIVE db 0
+REAL_MODE db "Real Mode", 0
+PROTECTED_MODE db "Protected Mode", 0
+LOAD_KERNEL db "Loading Kernel into Memory", 0
+
+times 510 - ($-$$) db 0		; Padding
+dw 0xaa55
+```
+It builds on the things I discussed above and includes all the files I made to create a full boot loader!
+
 
 ### Reflection
 I had a lot of fun working on this project because it involved a large amount of research and a basic understanding of new topics just to get started. While we have worked with [**MIPS**](#background-and-definitions) before, working with x86 assembly was different in a lot of ways. It has more/different instructions and a different syntax. What I was accomplishing was the same, just the language was different. I still needed to access registers, move data around and use similar logic as with MIPS which made it go smoothly. Once I understood the format of a bootloader, how it works, and what its duties are, I was able to quickly build a basic bootloader in x86 assembly that printed text to the screen. While basic, I knew that I was on the right track, that I was able to call functions from other assembly files, and had my basic environment set up correctly for testing.
