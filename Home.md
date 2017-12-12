@@ -13,17 +13,24 @@ Modern compilers are able to render higher-level languages into code that runs j
 The kernel is a central component of a computer's operating system. It has complete control over everything in the system and is generally one of the first programs loaded on after the bootloader. The kernel is responsible for task, process, memory, and disk management and connects the system hardware and software.
 
 #### x86
-x86 refers to a family of instruction set architectures based on the Intel 8086 CPU and its Intel 8088 variant. 
+x86 refers to a family of instruction set architectures based on the Intel 8086 CPU and its Intel 8088 variant.
+
+#### MIPS
+MIPS is a reduced instruction set computer instruction set architecture which means it only has some of the instructions. It can not work with every instruction.
 
 #### Instruction Set Architecture (ISA)
 Instruction set architectures (ISAs) are the part of a computer that provides commands to the processor to tell it what to do.
 
 ### More Detail
-My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from assembly.
+My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
+### Reflection
+I had a lot of fun working on this project because it involved a large amount of research and a basic understanding of new topics just to get started. While we have worked with [**MIPS**](#mips) before, working with x86 assembly was different in a lot of ways. It has more/different instructions and a different syntax. What I was accomplishing was the same, just the language was different. I still needed to access registers, move data around and use similar logic as with MIPS which made it go smoothly.
 
 ### TEMP!
 
+
+[**assembly**](#background-and-definitions)
 How did you do it?
 This portion can assume an audience that has taken Computer Architecture, but don't let the story you’re telling get bogged down by buzzwords. A sure sign of a bad engineer is ORA (over reliance on acronyms).
 
