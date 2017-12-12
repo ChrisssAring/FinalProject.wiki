@@ -41,7 +41,20 @@ Overall I was happy with my project and accomplished more than I thought. I lear
 #### Stretch Deliverables
 - [ ] Create a muli bootloader where the user can select from at least two different kernels to boot from.
 
-I learned a lot from past projects in Computer Architecture especially when it came to scoping and planning my project. I feel like I did a good job at creating my proposal and my work plan. It was easy and simple to stick to my work plan because I put in a lot of thought before writing it. Since I had to think about each part of t5he project and all the steps I would have to take to complete my goals, the work plan helped keep me on track before any code was even written.
+I learned a lot from past projects in Computer Architecture especially when it came to scoping and planning my project. I feel like I did a good job at creating my proposal and my work plan. It was easy and simple to stick to my work plan because I put in a lot of thought before writing it. Since I had to think about each part of the project and all the steps I would have to take to complete my goals, the work plan helped keep me on track before any code was even written.
+
+### References
+http://www.cs.virginia.edu/~evans/cs216/guides/x86.html
+https://software.intel.com/en-us/articles/introduction-to-x64-assembly
+https://www.qemu.org/
+http://www.linfo.org/kernel.html
+http://mikeos.sourceforge.net/write-your-own-os.html#firstos
+http://www.ctyme.com/rbrown.htm
+https://techterms.com/definition/kernel
+http://blog.ackx.net/asm-hello-world-bootloader.html
+http://www.osdever.net/tutorials/view/writing-a-simple-c-kernel
+
+
 
 ### TEMP!
 
