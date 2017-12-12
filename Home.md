@@ -1,5 +1,4 @@
 # Boot Loader: Where is Assembly relevant in 2017?
-
 I researched the modern uses for assembly languages, sometimes called just [**assembly**](#background-and-definitions) or ASM, and where they are still used/required. Focusing on bootloaders, I created a bootloader that loads an [**x86**](#background-and-definitions) [**instruction set architecture**](#background-and-definitions) operating system kernel, written in C, that prints a simple line of text to the screen. Within my project, the [**kernel**](#background-and-definitions) is only relevant to demonstrating how a bootloader would be used to boot an operating system. The kernel is the central core of a computer operating system and would handle the rest of the boot process.
 
 I have always been interested in how assembly languages work and interact with processors. After researching the different areas where assembly languages are still used and/or required to complete tasks, I felt like a bootloader would be both interesting and valuable. Since bootloaders don't have access to operating system routines, frequently use low-level features, and need to be compact, they are normally built entirely in assembly. The bootloader that I made uses BIOS interrupts to access memory outside of the 512-byte boot sector and to print important text to the screen such as disk errors, and the different modes it enters. There were many different areas that needed to be addressed when creating the bootloader which gave me lots of practice with x86 assembly, general computer architecture, and logic.
@@ -45,6 +44,8 @@ When a computer boots the BIOS has control but does not know how to load an oper
 
 My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
+![](https://github.com/ChrisssAring/FinalProject/blob/master/Screen%20Shot%202017-12-12%20at%2012.43.31%20AM.png)
+
 #### The Environment
 First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need [*the Netwide Assembler*](#background-and-definitions) to assemble the code. While QEMU and NASM are relatively simple to install, the other element can be difficult depending on your operating system. We will need a GCC Cross-Compiler because it is the simplest way to compile our C code without having to pass many flags **_and without the headaches because your system will probably make a lot of assumptions when compiling that may be incorrect and cause errors_**. I recommend looking up information on creating a GCC Cross-Compiler on your specific system. For Linux systems, it should not be difficult, for OSX it can get confusing and difficult quickly.
 #### Tips / Instructions for OSX
@@ -59,10 +60,11 @@ Type the command into a terminal window:
 nano .bash_profile
 ```
 
-Then type(With your path, maybe the same):
+Then type (With your path, maybe the same):
+```
 export PATH="/usr/local/Cellar/i386-elf-gcc/7.2.0/bin:$PATH"
 export PATH="/usr/local/Cellar/i386-elf-binutils/2.29/bin:$PATH"
-
+```
 Now you should be good to go!
 
 #### The Bootloader
