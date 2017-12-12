@@ -313,7 +313,8 @@ LOAD_KERNEL db "Loading Kernel into Memory", 0
 times 510 - ($-$$) db 0		; Padding
 dw 0xaa55
 ```
-It builds on the things I discussed above and includes all the files I made to create a full boot loader!
+
+It builds on the things I discussed above and includes all the files I made to create a full bootloader! Take a look at all the files in the repository to see how I set up the printing text based on the method discussed above and the other pieces I built that were not fully covered here.
 
 
 ### Reflection
