@@ -45,11 +45,15 @@ When a computer boots the BIOS has control but does not know how to load an oper
 My bootloader boots from scratch within QEMU, a generic machine emulator, and virtualizer. Since the bootloader is only 512 bytes, the kernel has to be located on a disk. The bootloader attempts to boot from a disk and read the kernel from that disk. It then switches to protected mode, which allows system software to access things such as paging and virtual memory, and hands over control to the kernel by calling C code from Assembly.
 
 #### The Environment
-First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need NASM to assemble the code.
+First, the environment has to be set up. I installed QEMU on OSX to emulate an x86 system. You will also need [*the Netwide Assembler*](#background-and-definitions) to assemble the code. While QEMU and NASM are relatively simple to install, the other element can be difficult depending on your operating system. We will need a GCC Cross-Compiler because it is the simplest way to compile our C code without having to pass many flags **_and without the headaches because your system will probably make a lot of assumptions when compiling that may be incorrect and cause errors_**. I recommend looking up information on creating a GCC Cross-Compiler on your specific system. For Linux systems, it should not be difficult, for OSX it can get confusing and difficult quickly. I found that the best way was to use Homebrew and run the following commands:
 ```
+brew tap nativeos/i386-elf-toolchain
+brew install i386-elf-binutils i386-elf-gcc
+```
+This is a tap that contains the tools we will need because the options that come with homebrew will not work. Nor will the XCode utilities.
+
 #### The Bootloader
 The next step is to create a simple bootloader in x86 assembly. I created a simple Assembly file that would write a blank 512-byte boot sector that with the last two bytes set to be 0xAA55.
-
 ```
 loop:
     jmp loop
@@ -129,7 +133,6 @@ DATA_SEGMENT equ gdt_data - gdt_init
 Now we are ready to load into 32-bit protected mode. We first disable interrupts using the _cli_ flag, load the GDT, set the CPU control register, jumping far to flush the processor's pipeline, update a few registers, update the stack and move to our first code. The code is listed below:
 ```
 [bits 16]			; 16-bit Real Mode
-
 switch_pmode:
     cli				; Disable interrupts
     lgdt [gdt_desc]		; Load GDT
@@ -139,7 +142,6 @@ switch_pmode:
     jmp CODE_SEGMENT:init_pmode
 
 [bits 32]			; 32-bit Protected Mode
-
 init_pmode:
     mov ax, DATA_SEGMENT	; Set data segment registers
     mov ds, ax
@@ -153,10 +155,44 @@ init_pmode:
 
     call BEGIN_PMODE
 ```
+
 #### Kernel
-Now that the bootloader is finished we can begin creating the simple kernel. This kernel will be extremely simple and only print a line to the screen.
+Now that the bootloader is finished we can begin creating the simple kernel. This kernel will be extremely simple and only print a line to the screen. The kernel that I made just clears the top line of text and writes a string to the screen.
+The code is here:
+```
+void main(void)
+{
+	// Message we want to print
+	const char *string = "Welcome Kernel!";
+	// Pointer to start of video memory
+	char *videoMemory = (char*)0xb8000;
+	// Loop index	
+	unsigned int i = 0;
+	unsigned int j = 0;
+	// Clear screen
+	while(j < 80 * 25 * 2) {
+		videoMemory[j] = ' ';
 
+		// Color
+		videoMemory[j+1] = 0x07; 		
+		j = j + 2;
+	}
+	// Reset Counter
+	j = 0;
+	// Print string to screen
+	while(string[j] != '\0') {
+		videoMemory[i] = string[j];
 
+		// Color
+		videoMemory[i+1] = 0x0f;
+		++j;
+		i = i + 2;
+	}
+	return;
+}
+```
+
+Now that our kernel is done, we can test it. Testing it is simple,
 
 ### Reflection
 I had a lot of fun working on this project because it involved a large amount of research and a basic understanding of new topics just to get started. While we have worked with [**MIPS**](#background-and-definitions) before, working with x86 assembly was different in a lot of ways. It has more/different instructions and a different syntax. What I was accomplishing was the same, just the language was different. I still needed to access registers, move data around and use similar logic as with MIPS which made it go smoothly. Once I understood the format of a bootloader, how it works, and what its duties are, I was able to quickly build a basic bootloader in x86 assembly that printed text to the screen. While basic, I knew that I was on the right track, that I was able to call functions from other assembly files, and had my basic environment set up correctly for testing.
