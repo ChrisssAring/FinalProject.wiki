@@ -173,6 +173,18 @@ init_pmode:
     call BEGIN_PMODE
 ```
 
+Once in 32-bit protected mode, we can make a new function to print strings that don't require a BIOS interrupt. We can directly interact with VGA video memory. VGA video memory starts at address 0xb8000. The main loop code is below:
+```
+start:
+    mov al, [bx]	; Base address of the string
+    cmp al, 0		; If '0' we are at end of string
+    je done		; Break loop
+    mov ah, 0x0e	; BIOS interrupt
+    int 0x10		; Interrupt vector (Video Services)
+    add bx, 1		; Add 1
+    jmp start		; Loop
+```
+
 #### Kernel
 Now that the bootloader is finished we can begin creating the simple kernel. This kernel will be extremely simple and only print a line to the screen. The kernel that I made just clears the top line of text and writes a string to the screen.
 The code is here:
