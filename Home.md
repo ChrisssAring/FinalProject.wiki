@@ -1,4 +1,5 @@
 # Boot Loader: Where is Assembly relevant in 2017?
+
 I researched the modern uses for assembly languages, sometimes called just [**assembly**](#background-and-definitions) or ASM, and where they are still used/required. Focusing on bootloaders, I created a bootloader that loads an [**x86**](#background-and-definitions) [**instruction set architecture**](#background-and-definitions) operating system kernel, written in C, that prints a simple line of text to the screen. Within my project, the [**kernel**](#background-and-definitions) is only relevant to demonstrating how a bootloader would be used to boot an operating system. The kernel is the central core of a computer operating system and would handle the rest of the boot process.
 
 I have always been interested in how assembly languages work and interact with processors. After researching the different areas where assembly languages are still used and/or required to complete tasks, I felt like a bootloader would be both interesting and valuable. Since bootloaders don't have access to operating system routines, frequently use low-level features, and need to be compact, they are normally built entirely in assembly. The bootloader that I made uses BIOS interrupts to access memory outside of the 512-byte boot sector and to print important text to the screen such as disk errors, and the different modes it enters. There were many different areas that needed to be addressed when creating the bootloader which gave me lots of practice with x86 assembly, general computer architecture, and logic.
@@ -343,24 +344,3 @@ http://www.ctyme.com/rbrown.htm
 https://techterms.com/definition/kernel
 http://blog.ackx.net/asm-hello-world-bootloader.html
 http://www.osdever.net/tutorials/view/writing-a-simple-c-kernel
-
-
-
-### TEMP!
-
-
-[**assembly**](#background-and-definitions)
-How did you do it?
-This portion can assume an audience that has taken Computer Architecture, but don't let the story you’re telling get bogged down by buzzwords. A sure sign of a bad engineer is ORA (over reliance on acronyms).
-
-How can someone else build on it?
-Include everything necessary to pick up where you left off. This should include (as appropriate):
-
-code
-schematics
-scripts and build instructions
-proper attribution for resources used and anything you did not write yourself
-list of difficulties and ‘gotchas’ while doing this project
-reflection on the project as a whole as well as your work plan
-possible TODOs to extend the depth of the project
-This should all be posted somewhere accessible, e.g. your project webpage or repository. Please do not literally include these question prompts and then answer them (you're better than that) - instead, use them to check that you've covered all the bases as you tell the story in the way that best makes sense for your project.
